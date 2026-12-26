@@ -42,8 +42,8 @@ For additional assistance, visit the ONI Discord support channel.
 
 ## Official Resources
 
-Website: https://oni.ai
+Website: https://oni-official.github.io/ONI-Open-Neural-Intelligence/
 
-GitHub: [Insert repository URL]
+GitHub: https://github.com/ONI-Official/ONI-Open-Neural-Intelligence
 
-Discord: [Insert invite URL]
+Discord: https://discord.gg/3sstjgBPW
