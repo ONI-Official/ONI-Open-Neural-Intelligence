@@ -1,60 +1,102 @@
+
 // ONI website interactions
-const yearElement = document.getElementById("year");
-if (yearElement) {
-  yearElement.textContent = new Date().getFullYear();
-}
+(() => {
+  "use strict";
 
-// Mobile navigation
-const menuToggle = document.getElementById("menuToggle");
-const primaryNav = document.getElementById("primaryNav");
+  // Automatically update the copyright year.
+  const year = document.getElementById("year");
 
-function closeNavigation() {
-  if (!menuToggle || !primaryNav) return;
-  menuToggle.setAttribute("aria-expanded", "false");
-  menuToggle.setAttribute("aria-label", "Open navigation");
-  primaryNav.classList.remove("is-open");
-}
+  if (year) {
+    year.textContent = String(new Date().getFullYear());
+  }
 
-if (menuToggle && primaryNav) {
-  menuToggle.addEventListener("click", () => {
-    const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
-    menuToggle.setAttribute("aria-expanded", String(!isOpen));
-    menuToggle.setAttribute("aria-label", isOpen ? "Open navigation" : "Close navigation");
-    primaryNav.classList.toggle("is-open", !isOpen);
-  });
+  // Mobile navigation.
+  const menuToggle = document.getElementById("menuToggle");
+  const primaryNav = document.getElementById("primaryNav");
 
-  primaryNav.querySelectorAll('a[href^="#"]').forEach((link) => {
-    link.addEventListener("click", closeNavigation);
-  });
+  const closeNavigation = () => {
+    if (!menuToggle || !primaryNav) return;
 
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeNavigation();
-  });
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Open navigation");
+    primaryNav.classList.remove("is-open");
+  };
 
-  document.addEventListener("click", (event) => {
-    if (!primaryNav.contains(event.target) && !menuToggle.contains(event.target)) {
-      closeNavigation();
-    }
-  });
-}
+  if (menuToggle && primaryNav) {
+    menuToggle.addEventListener("click", () => {
+      const willOpen =
+        menuToggle.getAttribute("aria-expanded") !== "true";
 
-// Subtle reveal on scroll; content remains visible if the API is unavailable.
-const revealTargets = document.querySelectorAll(
-  ".section-heading, .intro-layout, .architecture-card, .principle-row, .release-panel, .docs-layout"
-);
+      menuToggle.setAttribute("aria-expanded", String(willOpen));
 
-if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  document.body.classList.add("reveal-ready");
-  revealTargets.forEach((element) => element.classList.add("reveal"));
+      menuToggle.setAttribute(
+        "aria-label",
+        willOpen ? "Close navigation" : "Open navigation"
+      );
 
-  const revealObserver = new IntersectionObserver((entries, observer) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
+      primaryNav.classList.toggle("is-open", willOpen);
+    });
+
+    // Close the menu after selecting a section.
+    primaryNav.querySelectorAll('a[href^="#"]').forEach((link) => {
+      link.addEventListener("click", closeNavigation);
+    });
+
+    // Close with Escape.
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeNavigation();
       }
     });
-  }, { threshold: 0.12 });
 
-  revealTargets.forEach((element) => revealObserver.observe(element));
-}
+    // Close when clicking outside the menu.
+    document.addEventListener("click", (event) => {
+      if (
+        !primaryNav.contains(event.target) &&
+        !menuToggle.contains(event.target)
+      ) {
+        closeNavigation();
+      }
+    });
+
+    // Reset navigation when returning to desktop width.
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 700) {
+        closeNavigation();
+      }
+    });
+  }
+
+  // Scroll reveal animations.
+  const revealTargets = document.querySelectorAll(
+    ".section-heading, .intro-layout, .architecture-card, .principle-row, .release-panel, .docs-layout"
+  );
+
+  const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  if ("IntersectionObserver" in window && !reduceMotion) {
+    revealTargets.forEach((element) => {
+      element.classList.add("reveal");
+    });
+
+    const observer = new IntersectionObserver(
+      (entries, currentObserver) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            currentObserver.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.12
+      }
+    );
+
+    revealTargets.forEach((element) => {
+      observer.observe(element);
+    });
+  }
+})();
